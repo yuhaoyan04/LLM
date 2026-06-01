@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moe-llm"
+version = "1.0.0"
+description = "LLM pre-training data pipeline: collect, clean, tokenize, and pack datasets"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "MOE-LLM Team" }]
+keywords = ["llm", "pre-training", "data-pipeline", "tokenizer", "deduplication"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "datasets>=2.14.0",
+    "huggingface_hub>=0.20.0",
+    "modelscope>=1.10.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.65.0",
+    "pandas>=2.0.0",
+    "pyarrow>=12.0.0",
+    "datasketch>=1.6.0",
+    "tokenizers>=0.15.0",
+    "numpy>=1.19.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+moe-llm = "moe_llm.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["moe_llm*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

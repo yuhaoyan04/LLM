@@ -1,0 +1,10 @@
+datasets>=2.14.0
+huggingface_hub>=0.20.0
+modelscope>=1.10.0
+pyyaml>=6.0
+tqdm>=4.65.0
+pandas>=2.0.0
+pyarrow>=12.0.0
+datasketch>=1.6.0
+tokenizers>=0.15.0
+numpy>=1.19.0

@@ -1,0 +1,160 @@
+# Preprocessing pipeline configuration
+# All thresholds, paths, and field names are configurable here.
+
+paths:
+  input_dir: data/raw
+  output_dir: data/processed
+  reports_dir: reports/processing
+
+# Step 1: Normalize & merge
+step1:
+  output_subdir: step1_normalize
+  chunk_size: 10000
+  shard_records: 100000
+  schema_fields:
+    - id
+    - text
+    - source_dataset
+    - data_domain
+    - file_path_src
+    - file_format
+    - url
+    - date
+    - language
+    - language_score
+    - token_count
+    - quality_score
+    - int_score
+    - dump
+    - source_meta
+
+# Step 2: Text statistics
+step2:
+  output_subdir: step2_statistics
+  expensive_stats_max_chars: 1000000
+  char_ngram_n: 5
+  char_ngram_repeat_threshold: 5
+  # Fields computed by statistics
+  stat_fields:
+    - num_chars
+    - num_lines
+    - avg_line_length
+    - max_line_length
+    - cjk_ratio
+    - latin_ratio
+    - digit_ratio
+    - punct_ratio
+    - whitespace_ratio
+    - url_count
+    - email_count
+    - url_density
+    - email_density
+    - duplicate_line_ratio
+    - unique_line_ratio
+    - char_ngrams_repeat_ratio
+    - skipped_expensive_stats
+
+# Step 3: Rule-based filtering
+step3:
+  output_subdir: step3_filter
+  default:
+    min_chars: 50
+    max_chars: 5000000
+    max_duplicate_line_ratio: 0.85
+    max_char_ngram_repeat: 0.7
+    max_control_char_ratio: 0.05
+    max_replacement_char_ratio: 0.05
+    max_url_density: 0.10
+    max_email_density: 0.05
+  domains:
+    chinese:
+      min_chars: 100
+      max_chars: 5000000
+      max_duplicate_line_ratio: 0.8
+      max_char_ngram_repeat: 0.6
+      max_control_char_ratio: 0.01
+      max_replacement_char_ratio: 0.02
+      max_url_density: 0.05
+      max_email_density: 0.02
+    english:
+      min_chars: 100
+      max_chars: 5000000
+      max_duplicate_line_ratio: 0.8
+      max_char_ngram_repeat: 0.6
+      max_control_char_ratio: 0.01
+      max_replacement_char_ratio: 0.02
+      max_url_density: 0.05
+      max_email_density: 0.02
+    code:
+      min_chars: 50
+      max_chars: 2000000
+      max_duplicate_line_ratio: 0.9
+      max_char_ngram_repeat: 0.8
+      max_control_char_ratio: 0.01
+      max_replacement_char_ratio: 0.01
+      max_url_density: 0.02
+      max_email_density: 0.01
+    math:
+      min_chars: 50
+      max_chars: 2000000
+      max_duplicate_line_ratio: 0.7
+      max_char_ngram_repeat: 0.5
+      max_control_char_ratio: 0.01
+      max_replacement_char_ratio: 0.02
+      max_url_density: 0.02
+      max_email_density: 0.01
+    books:
+      min_chars: 200
+      max_chars: 10000000
+      max_duplicate_line_ratio: 0.7
+      max_char_ngram_repeat: 0.5
+      max_control_char_ratio: 0.01
+      max_replacement_char_ratio: 0.01
+      max_url_density: 0.02
+      max_email_density: 0.01
+    qa:
+      min_chars: 30
+      max_chars: 100000
+      max_duplicate_line_ratio: 0.9
+      max_char_ngram_repeat: 0.7
+      max_control_char_ratio: 0.02
+      max_replacement_char_ratio: 0.05
+      max_url_density: 0.10
+      max_email_density: 0.05
+
+# Step 4: Quality scoring
+step4:
+  output_subdir: step4_scoring
+  score_weights:
+    unique_line_ratio: 0.25
+    ngram_diversity: 0.25        # 1.0 - char_ngrams_repeat_ratio
+    language_score: 0.20
+    url_penalty: 0.15            # 1.0 - url_density
+    control_char_penalty: 0.15   # 1.0 - control_char_ratio
+  buckets:
+    A: [0.8, 1.0]
+    B: [0.6, 0.8]
+    C: [0.4, 0.6]
+    D: [0.0, 0.4]
+  reject_below_bucket: D
+
+# Step 5: Exact deduplication
+step5:
+  output_subdir: step5_exact_dedup
+  hash_algorithm: sha256
+  normalize_for_hash: true
+  lowercase_non_code: true
+
+# Step 6: Near deduplication
+step6:
+  output_subdir: step6_near_dedup
+  num_perm: 128
+  threshold: 0.8
+  n_gram: 5
+  lsh_bands: 16
+  lsh_rows: 8
+  apply_to_domains:
+    - chinese
+    - english
+    - code
+    - math
